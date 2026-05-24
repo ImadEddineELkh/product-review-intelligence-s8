@@ -17,35 +17,16 @@ Public API:
 
 from __future__ import annotations
 
-import os
-
 from crewai import Agent
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
 
 from tools import SentimentAnalysisTool
 
-# Load the .env once per process so OPENAI_API_KEY is available to the
-# specialist's LLM.
 load_dotenv()
 
 
-def _build_llm() -> ChatOpenAI:
-    """Factory for the specialist's LLM — gpt-4o-mini, deterministic."""
-    return ChatOpenAI(
-        model="gpt-4o-mini",
-        openai_api_key=os.getenv("OPENAI_API_KEY"),
-        temperature=0.0,   # sentiment decisions must be reproducible
-    )
-
-
 def build_sentiment_agent() -> Agent:
-    """Return a fresh Sentiment Analysis Specialist agent.
-
-    We instantiate the tool here (rather than at module import) so the
-    BERT weights are only loaded when the agent is actually used, and
-    so each Crew run can start with a clean agent instance.
-    """
+    """Return a fresh Sentiment Analysis Specialist agent."""
     return Agent(
         role="Sentiment Analysis Specialist",
         goal=(
@@ -59,7 +40,7 @@ def build_sentiment_agent() -> Agent:
             "review to the tool and report its structured output to "
             "the rest of the crew."
         ),
-        llm=_build_llm(),
+        llm="gpt-4o-mini",
         tools=[SentimentAnalysisTool()],
         allow_delegation=False,
         verbose=False,

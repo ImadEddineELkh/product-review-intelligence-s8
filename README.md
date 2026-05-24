@@ -101,13 +101,11 @@ The model weights file (`model.safetensors`, ~440 MB) is too large for GitHub.
 Download it and place it in `models/bert_sentiment/`:
 
 ```bash
-# Option A — gdown (Google Drive)
 pip install gdown
-gdown <GOOGLE_DRIVE_FILE_ID> -O models/bert_sentiment/model.safetensors
-
-# Option B — manual
-# Download model.safetensors from the shared link and move it to models/bert_sentiment/
+gdown 1fmjdGYPiOECx6aCosFzTeU0OSKNdOOCG -O models/bert_sentiment/model.safetensors
 ```
+
+Or download manually from [this link](https://drive.google.com/file/d/1fmjdGYPiOECx6aCosFzTeU0OSKNdOOCG/view?usp=sharing) and place the file in `models/bert_sentiment/`.
 
 > **To retrain from scratch:** open `notebooks/bert_finetuning.ipynb` on Google Colab
 > (free T4 GPU, ~10 min), run all cells, then download `models/bert_sentiment/` at the end.

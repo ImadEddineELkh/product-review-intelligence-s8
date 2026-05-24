@@ -28,7 +28,6 @@ Public API:
 from __future__ import annotations
 
 import json
-import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,28 +35,10 @@ from typing import Any
 
 from crewai import Agent, Crew, Process, Task
 from dotenv import load_dotenv
-from langchain.tools import Tool
-from langchain_openai import ChatOpenAI
 
 from agents.sentiment_agent import build_sentiment_agent
 from agents.market_agent import build_market_agent
 from tools.guardrails import validate_review
-
-# ---------------------------------------------------------------------------
-# crewai==0.5.0 workaround
-# ---------------------------------------------------------------------------
-# In crewai==0.5.0 a tool-less agent can short-circuit and return an
-# `AgentFinish` object that the executor does not know how to unwrap,
-# producing:
-#     ValueError: Unexpected output type from agent: AgentFinish
-# Giving the agent a no-op tool forces the executor through its tool
-# loop, which handles the final output correctly. The agent never
-# actually calls this tool because the prompt tells it not to.
-_dummy_tool = Tool(
-    name="no_op",
-    func=lambda x: x,
-    description="No-op tool. Do not use.",
-)
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -117,16 +98,7 @@ def _log_task(agent_name: str, task_name: str, output: Any) -> None:
 # Report agent (defined here because it only exists to merge outputs)
 # ---------------------------------------------------------------------------
 def _build_report_agent() -> Agent:
-    """Create the ReportAgent that composes the final JSON.
-
-    Kept local to the orchestrator since it has no tools of its own —
-    it is purely an LLM-driven synthesiser.
-    """
-    llm = ChatOpenAI(
-        model="gpt-4o-mini",
-        openai_api_key=os.getenv("OPENAI_API_KEY"),
-        temperature=0.0,       # synthesis must be reproducible
-    )
+    """Create the ReportAgent that composes the final JSON."""
     return Agent(
         role="Report Synthesizer",
         goal=(
@@ -140,10 +112,8 @@ def _build_report_agent() -> Agent:
             "summary. Your only job is to merge them into the exact "
             "JSON schema the downstream pipeline expects."
         ),
-        llm=llm,
-        # Dummy tool attached purely to work around the crewai==0.5.0
-        # AgentFinish bug — see note at top of file.
-        tools=[_dummy_tool],
+        llm="gpt-4o-mini",
+        tools=[],
         allow_delegation=False,
         verbose=False,
     )

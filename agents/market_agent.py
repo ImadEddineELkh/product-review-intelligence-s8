@@ -15,24 +15,12 @@ Public API:
 
 from __future__ import annotations
 
-import os
-
 from crewai import Agent
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
 
 from tools import WebSearchTool
 
 load_dotenv()
-
-
-def _build_llm() -> ChatOpenAI:
-    """gpt-4o-mini with a touch of temperature for more varied queries."""
-    return ChatOpenAI(
-        model="gpt-4o-mini",
-        openai_api_key=os.getenv("OPENAI_API_KEY"),
-        temperature=0.3,
-    )
 
 
 def build_market_agent() -> Agent:
@@ -50,7 +38,7 @@ def build_market_agent() -> Agent:
             "query the web to understand how competitors are positioned "
             "and what customers are saying about similar products."
         ),
-        llm=_build_llm(),
+        llm="gpt-4o-mini",
         tools=[WebSearchTool()],
         allow_delegation=False,
         verbose=False,

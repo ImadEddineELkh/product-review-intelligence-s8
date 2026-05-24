@@ -32,7 +32,7 @@ import torch
 try:  # pragma: no cover — depends on installed crewai version
     from crewai.tools import BaseTool  # type: ignore
 except ImportError:  # crewai==0.5.0 path
-    from langchain.tools import BaseTool  # type: ignore
+    from langchain_core.tools import BaseTool  # type: ignore
 
 from transformers import BertForSequenceClassification, BertTokenizerFast
 
